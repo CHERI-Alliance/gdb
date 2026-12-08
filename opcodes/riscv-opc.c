@@ -209,6 +209,12 @@ match_rd_nonzero (const struct riscv_opcode *op, insn_t insn)
 }
 
 static int
+match_rs2_nonzero (const struct riscv_opcode *op, insn_t insn)
+{
+  return match_opcode (op, insn) && ((insn & MASK_RS2) != 0);
+}
+
+static int
 match_c_add (const struct riscv_opcode *op, insn_t insn)
 {
   return match_rd_nonzero (op, insn) && ((insn & MASK_CRS2) != 0);
@@ -2203,6 +2209,40 @@ const struct riscv_opcode riscv_opcodes[] =
 {"vt.maskc",   64, INSN_CLASS_XVENTANACONDOPS, "d,s,t", MATCH_VT_MASKC, MASK_VT_MASKC, match_opcode, 0 },
 {"vt.maskcn",  64, INSN_CLASS_XVENTANACONDOPS, "d,s,t", MATCH_VT_MASKCN, MASK_VT_MASKCN, match_opcode, 0 },
 
+/* Y instructions.  */
+{ "ly",      32, INSN_CLASS_Y, "WCd,o(s)",    MATCH_LY,       MASK_LY,       match_opcode, INSN_DREF|INSN_8_BYTE },
+{ "ly",      64, INSN_CLASS_Y, "WCd,o(s)",    MATCH_LY,       MASK_LY,       match_opcode, INSN_DREF|INSN_16_BYTE },
+{ "sy",      32, INSN_CLASS_Y, "WCt,o(s)",    MATCH_SY,       MASK_SY,       match_opcode, INSN_DREF|INSN_8_BYTE },
+{ "sy",      64, INSN_CLASS_Y, "WCt,o(s)",    MATCH_SY,       MASK_SY,       match_opcode, INSN_DREF|INSN_16_BYTE },
+{ "yadd",     0, INSN_CLASS_Y, "WCd,WCs,t",   MATCH_YADD,     MASK_YADD,     match_rs2_nonzero, 0 },
+{ "yaddi",    0, INSN_CLASS_Y, "WCd,WCs,j",   MATCH_YADDI,    MASK_YADDI,    match_opcode, 0 },
+{ "yaddrw",   0, INSN_CLASS_Y, "WCd,WCs,t",   MATCH_YADDRW,   MASK_YADDRW,   match_opcode, 0 },
+{ "ytagr",    0, INSN_CLASS_Y, "d,WCs",       MATCH_YTAGR,    MASK_YTAGR,    match_opcode, 0 },
+{ "ypermr",   0, INSN_CLASS_Y, "d,WCs",       MATCH_YPERMR,   MASK_YPERMR,   match_opcode, 0 },
+{ "ymv",      0, INSN_CLASS_Y, "WCd,WCs",     MATCH_YMV,      MASK_YMV,      match_opcode, 0 },
+{ "ypermc",   0, INSN_CLASS_Y, "WCd,WCs,t",   MATCH_YPERMC,   MASK_YPERMC,   match_opcode, 0 },
+{ "yhir",     0, INSN_CLASS_Y, "d,WCs",       MATCH_YHIR,     MASK_YHIR,     match_opcode, 0 },
+{ "yhiw",     0, INSN_CLASS_Y, "WCd,WCs,t",   MATCH_YHIW,     MASK_YHIW,     match_opcode, 0 },
+{ "yeq",      0, INSN_CLASS_Y, "d,WCs,WCt",   MATCH_YEQ,      MASK_YEQ,      match_opcode, 0 },
+{ "yss",      0, INSN_CLASS_Y, "d,WCs,WCt",   MATCH_YSS,      MASK_YSS,      match_opcode, 0 },
+{ "ybld",     0, INSN_CLASS_Y, "WCd,WCs,WCt", MATCH_YBLD,     MASK_YBLD,     match_opcode, 0 },
+{ "yseale",   0, INSN_CLASS_Y, "WCd,WCt",     MATCH_YSEALE,   MASK_YSEALE,  match_opcode, 0 },
+{ "yunseals", 0, INSN_CLASS_Y, "WCd,WCs,WCt", MATCH_YUNSEALS, MASK_YUNSEALS, match_opcode, 0 },
+{ "ybndsw",   0, INSN_CLASS_Y, "WCd,WCs,t",   MATCH_YBNDSW,   MASK_YBNDSW,   match_opcode, 0 },
+{ "ybndswi",  0, INSN_CLASS_Y, "WCd,WCs,WCB", MATCH_YBNDSWI,  MASK_YBNDSWI,  match_opcode, 0 },
+{ "ybndsrw",  0, INSN_CLASS_Y, "WCd,WCs,t",   MATCH_YBNDSRW,  MASK_YBNDSRW,  match_opcode, 0 },
+{ "yamask",   0, INSN_CLASS_Y, "d,s",         MATCH_YAMASK,   MASK_YAMASK,   match_opcode, 0 },
+{ "ybaser",   0, INSN_CLASS_Y, "d,WCs",       MATCH_YBASER,   MASK_YBASER,   match_opcode, 0 },
+{ "ylenr",    0, INSN_CLASS_Y, "d,WCs",       MATCH_YLENR,    MASK_YLENR,    match_opcode, 0 },
+{ "ytyper",   0, INSN_CLASS_Y, "d,WCs",       MATCH_YTYPER,   MASK_YTYPER,   match_opcode, 0 },
+{ "ytopr",    0, INSN_CLASS_Y, "d,WCs",       MATCH_YTOPR,    MASK_YTOPR,    match_opcode, 0 },
+
+/* Zyhybrid instructions.  */
+{ "ymodew",   0, INSN_CLASS_ZYHYBRID, "WCd,WCs,t", MATCH_YMODEW,   MASK_YMODEW,   match_rd_nonzero, 0 },
+{ "ymoder",   0, INSN_CLASS_ZYHYBRID, "d,WCs",     MATCH_YMODER,   MASK_YMODER,   match_opcode, 0 },
+{ "ymodeswy", 0, INSN_CLASS_ZYHYBRID, "",          MATCH_YMODESWY, MASK_YMODESWY, match_opcode, 0},
+{ "ymodeswi", 0, INSN_CLASS_ZYHYBRID, "",          MATCH_YMODESWI, MASK_YMODESWI, match_opcode, 0},
+
 /* Zcheripurecap instructions.  */
 /* Capability-Inspection Instructions */
 {"gctag",       0, INSN_CLASS_ZCHERI, "d,WCs", MATCH_GCTAG, MASK_GCTAG, match_opcode, 0},
@@ -2325,7 +2365,8 @@ const struct riscv_opcode riscv_capmode_opcodes[] =
 {"lw",          0, INSN_CLASS_C, "d,Cm(WCCc)", MATCH_C_LWSP, MASK_C_LWSP, match_rd_nonzero, INSN_ALIAS|INSN_DREF|INSN_4_BYTE },
 {"lw",          0, INSN_CLASS_C, "Ct,Ck(WCCs)", MATCH_C_LW, MASK_C_LW, match_opcode, INSN_ALIAS|INSN_DREF|INSN_4_BYTE },
 {"lw",          0, INSN_CLASS_I, "d,o(WCs)",   MATCH_LW, MASK_LW, match_opcode, INSN_DREF|INSN_4_BYTE },
-{"auipcc",      0, INSN_CLASS_I, "WCd,u",      MATCH_AUIPC, MASK_AUIPC, match_opcode, 0 },
+{"auipcc",      0, INSN_CLASS_ZCHERI, "WCd,u", MATCH_AUIPC, MASK_AUIPC, match_opcode, 0 },
+{"auipc",       0, INSN_CLASS_I, "WCd,u",      MATCH_AUIPC, MASK_AUIPC, match_opcode, 0 },
 {"sb",          0, INSN_CLASS_I, "t,q(WCs)",   MATCH_SB, MASK_SB, match_opcode, INSN_DREF|INSN_1_BYTE },
 {"sh",          0, INSN_CLASS_I, "t,q(WCs)",   MATCH_SH, MASK_SH, match_opcode, INSN_DREF|INSN_2_BYTE },
 {"sw",          0, INSN_CLASS_C, "CV,CM(WCCc)", MATCH_C_SWSP, MASK_C_SWSP, match_opcode, INSN_ALIAS|INSN_DREF|INSN_4_BYTE },
